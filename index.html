@@ -72,16 +72,62 @@
     .muted { color:var(--muted); }
     .two-buttons { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
     .smallprint { color:var(--muted); font-size:10px; line-height:1.5; margin-top:12px; }
-    @media(min-width:600px){ .stats{grid-template-columns:repeat(4,1fr)} .week-grid{grid-template-columns:repeat(4,1fr)} }
+
+    /* Roman-inspired visual identity */
+    :root { --bg:#15130f; --panel:#211e18; --panel2:#302a20; --line:#514532; --text:#f3ead7; --muted:#b7aa91; --green:#c9a66b; --blue:#9bb5bd; --amber:#e0bd7d; --red:#d98b7e; }
+    body { background:radial-gradient(ellipse at 50% -20%,#3a3020 0%,#15130f 58%); }
+    h1,h2,.section-head h2 { font-family:Georgia,'Times New Roman',serif; letter-spacing:.1px; }
+    h1 { color:#e8d5ae; }
+    .eyebrow { color:#c9a66b; }
+    .hero { background:linear-gradient(135deg,#493b27,#28251d 65%,#1e211f); border-color:#806b45; }
+    .hero h2 { font-family:Georgia,serif; color:#f1dfbd; }
+    .pill { border-color:#8b7046; color:#e8c98e; }
+    .btn { background:#c9a66b; color:#21190d; }
+    .tab.active { color:#e4c58c; }
+    .progress > div { background:#c9a66b; }
+    .quote-bar { border:1px solid #6b5736; border-radius:14px; padding:13px 15px; margin:-8px 0 18px; background:linear-gradient(90deg,rgba(74,57,31,.7),rgba(32,29,23,.88)); color:#ead8b6; box-shadow:inset 0 0 22px rgba(0,0,0,.2); }
+    .quote-bar .quote { font:italic 15px Georgia,serif; line-height:1.45; }
+    .quote-bar .attribution { color:#bda77e; font-size:10px; letter-spacing:1.4px; text-transform:uppercase; margin-top:6px; }
+    .chart-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:13px; margin:10px 0; }
+    .chart-title { font:16px Georgia,serif; color:#e8d5ae; margin:0 0 4px; }
+    .chart-sub { color:var(--muted); font-size:10px; margin-bottom:8px; }
+    .chart-wrap { width:100%; overflow:hidden; }
+    .chart-wrap svg { display:block; width:100%; height:auto; }
+    .chart-legend { display:flex; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:10px; margin-top:6px; }
+    .legend-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#c9a66b; margin-right:5px; }
+    .recap-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    .recap-stat { background:#292419; border:1px solid #57472e; border-radius:12px; padding:11px; }
+    .recap-stat b { display:block; font:22px Georgia,serif; color:#ead3a5; }
+    .recap-stat span { color:var(--muted); font-size:10px; }
+    .column-rail { display:flex; position:fixed; top:0; bottom:0; width:13px; align-items:center; justify-content:center; opacity:.12; pointer-events:none; color:#b99a65; z-index:0; }
+    .column-rail.left { left:0; } .column-rail.right { right:0; }
+    .column-rail svg { width:14px; height:70vh; }
+    .dynamic-fields { display:contents; }
+    .field.hidden { display:none; }
+    .field label { color:#c6b89d; }
+    input,select,textarea { background:#17150f; border-color:#554831; }
+    .notice { border-color:#76603a; background:#302819; color:#e4ca94; }
+    @media(min-width:900px){
+      .wrap { position:relative; }
+      .column-rail { display:flex; position:fixed; top:0; bottom:0; width:62px; align-items:center; justify-content:center; opacity:.28; pointer-events:none; color:#b99a65; }
+      .column-rail.left { left:max(12px,calc((100vw - 980px)/2)); }
+      .column-rail.right { right:max(12px,calc((100vw - 980px)/2)); }
+      .column-rail svg { width:52px; height:80vh; }
+    }
+    @media(min-width:600px){ .stats{grid-template-columns:repeat(4,1fr)} .week-grid{grid-template-columns:repeat(4,1fr)} .recap-grid{grid-template-columns:repeat(5,1fr)} }
+
   </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="column-rail left" aria-hidden="true"><svg viewBox="0 0 60 700" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 690V150h36v540M7 150h46M4 138h52l-7-12H11zM8 690h44M3 700h54M12 168h36M15 180v500M45 180v500M8 112q7-28 22-28t22 28M12 112q18-22 36 0M17 96l-5-16 12 8 6-16 6 16 12-8-5 16"/></svg></div>
+  <div class="column-rail right" aria-hidden="true"><svg viewBox="0 0 60 700" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 690V150h36v540M7 150h46M4 138h52l-7-12H11zM8 690h44M3 700h54M12 168h36M15 180v500M45 180v500M8 112q7-28 22-28t22 28M12 112q18-22 36 0M17 96l-5-16 12 8 6-16 6 16 12-8-5 16"/></svg></div>
   <header>
     <div><div class="eyebrow">YOUR PERSONAL PERFORMANCE PROJECT</div><h1>Project 70.3</h1></div>
     <div class="date" id="todayLabel"></div>
   </header>
 
+  <div class="quote-bar"><div class="quote" id="dailyQuote">“Fortune favours the bold.”</div><div class="attribution" id="quoteAttribution">Virgil · Aeneid</div></div>
   <main>
     <section class="view active" id="homeView">
       <div class="hero">
@@ -100,6 +146,14 @@
         <div class="mini"><b id="runCount">0</b><span>Runs</span></div>
         <div class="mini"><b id="gymCount">0</b><span>Gym</span></div>
       </div>
+      <div class="section-head"><h2>This week's campaign</h2><span>Monday to Sunday</span></div>
+      <div class="card"><div class="recap-grid">
+        <div class="recap-stat"><b id="recapHours">0.0h</b><span>Training time</span></div>
+        <div class="recap-stat"><b id="recapDistance">0 km</b><span>Run + bike distance</span></div>
+        <div class="recap-stat"><b id="recapSwim">0 m</b><span>Swim distance</span></div>
+        <div class="recap-stat"><b id="recapSessions">0</b><span>Sessions</span></div>
+        <div class="recap-stat"><b id="recapRecovery">--</b><span>Avg readiness / 5</span></div>
+      </div><p class="smallprint" id="weeklyNarrative">Your weekly report will take shape as you log sessions and check-ins.</p></div>
       <div class="section-head"><h2>Latest activity</h2><span>Most recent first</span></div>
       <div class="card" id="latestActivity"><div class="empty">No sessions yet. Log your first workout in Training.</div></div>
       <div class="notice">This first version stores data on this device/browser only. Export a backup regularly. It does not yet sync between your iPhone and computer.</div>
@@ -111,14 +165,19 @@
         <div class="form-grid">
           <div class="field"><label for="sessionDate">Date</label><input id="sessionDate" type="date" required></div>
           <div class="field"><label for="sport">Session</label><select id="sport"><option>Run</option><option>Bike</option><option>Swim</option><option>Gym</option><option>Other</option></select></div>
+          <div class="field"><label for="sessionType">Session type</label><select id="sessionType"></select></div>
           <div class="field"><label for="duration">Duration (minutes)</label><input id="duration" type="number" min="1" max="1000" placeholder="45" required></div>
-          <div class="field"><label for="distance">Distance (km)</label><input id="distance" type="number" min="0" step="0.01" placeholder="Optional"></div>
           <div class="field"><label for="effort">Effort (1–10)</label><select id="effort"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
-          <div class="field"><label for="sessionType">Session type</label><select id="sessionType"><option>Easy</option><option>Endurance</option><option>Intervals</option><option>Tempo</option><option>Technique</option><option>Strength</option><option>Brick</option><option>Recovery</option></select></div>
+          <div id="sportFields" class="dynamic-fields"></div>
           <div class="field full"><label for="sessionNotes">Notes (optional)</label><textarea id="sessionNotes" placeholder="How did it feel? Any niggles?"></textarea></div>
         </div>
         <button class="btn" type="submit">Save session</button>
       </form>
+      <div class="section-head"><h2>Performance trends</h2><span>Last 8 weeks</span></div>
+      <div class="chart-card"><h3 class="chart-title">Weekly training volume</h3><div class="chart-sub">Hours completed per week</div><div class="chart-wrap" id="trainingChart"></div></div>
+      <div class="chart-card"><h3 class="chart-title">Running distance</h3><div class="chart-sub">Kilometres per week</div><div class="chart-wrap" id="runChart"></div></div>
+      <div class="chart-card"><h3 class="chart-title">Cycling distance</h3><div class="chart-sub">Kilometres per week</div><div class="chart-wrap" id="bikeChart"></div></div>
+      <div class="chart-card"><h3 class="chart-title">Swimming distance</h3><div class="chart-sub">Metres per week</div><div class="chart-wrap" id="swimChart"></div></div>
       <div class="section-head"><h2>Training history</h2><span id="historyCount">0 entries</span></div>
       <div class="card" id="trainingHistory"><div class="empty">Your completed sessions will appear here.</div></div>
     </section>
@@ -159,6 +218,10 @@
         <div class="field"><label for="recoveryNotes">Notes (optional)</label><textarea id="recoveryNotes" placeholder="Stress, illness, unusual workload, aches..."></textarea></div>
         <button class="btn" type="submit">Save morning check-in</button>
       </form>
+      <div class="section-head"><h2>Recovery trends</h2><span>Last 30 days</span></div>
+      <div class="chart-card"><h3 class="chart-title">Sleep duration</h3><div class="chart-sub">Hours per night</div><div class="chart-wrap" id="sleepChart"></div></div>
+      <div class="chart-card"><h3 class="chart-title">Daily readiness</h3><div class="chart-sub">Energy, work readiness and fatigue (fatigue is inverted for readability)</div><div class="chart-wrap" id="readinessChart"></div><div class="chart-legend"><span><i class="legend-dot"></i>Energy</span><span><i class="legend-dot" style="background:#91b5c0"></i>Work readiness</span><span><i class="legend-dot" style="background:#d58a72"></i>Freshness</span></div></div>
+      <div class="chart-card"><h3 class="chart-title">Muscle soreness</h3><div class="chart-sub">Self-reported score, 1 = none, 5 = severe</div><div class="chart-wrap" id="sorenessChart"></div></div>
       <div class="section-head"><h2>Recent check-ins</h2></div>
       <div class="card" id="recoveryHistory"><div class="empty">Your recovery history will appear here.</div></div>
       <div class="section-head"><h2>Your data</h2><span>Backup and restore</span></div>
@@ -183,132 +246,103 @@
 </div></nav>
 
 <script>
-  // Project 70.3 — first version.
-  // localStorage lets this prototype remember entries in this browser without a server.
+  // Project 70.3 v0.2. Existing v1 records are preserved in localStorage.
   const STORE_KEY = "project703_v1";
   const today = new Date().toLocaleDateString("en-CA");
   let db = loadData();
   const scores = { energy: 0, fatigue: 0, work: 0, soreness: 0 };
-
-  function loadData() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { sessions: [], nutrition: [], recovery: [] }; }
-    catch { return { sessions: [], nutrition: [], recovery: [] }; }
+  const sessionOptions = {
+    Run: ["Easy run","Long run","Recovery run","Intervals","Tempo","Threshold","Hill repeats","Brick run","Race / time trial"],
+    Bike: ["Endurance ride","Long ride","Recovery spin","Intervals","Tempo","Threshold","Hill repeats","Brick ride","Race / time trial"],
+    Swim: ["Endurance swim","Technique","Drills","Intervals","Open water","Recovery swim","CSS / threshold","Race simulation"],
+    Gym: ["Strength","Hypertrophy","Lower body","Upper body","Full body","Core","Mobility","Prehab / injury prevention"],
+    Other: ["Mobility","Walk","Yoga","Recovery","Other"]
+  };
+  const fieldSets = {
+    Run: [['distance','Distance (km)','number','8.0','0.01'],['pace','Average pace (min/km)','text','5:30',''],['terrain','Terrain','select',['Road','Trail','Track','Treadmill','Mixed']],['splits','Intervals / splits','text','e.g. 6 × 800m','']],
+    Bike: [['distance','Distance (km)','number','35','0.1'],['speed','Average speed (km/h)','number','28.5','0.1'],['elevation','Elevation gain (m)','number','250','1'],['power','Average power (W)','number','185','1'],['terrain','Ride type','select',['Road','Indoor trainer','Gravel','Mixed']]],
+    Swim: [['distance','Distance (metres)','number','1500','1'],['pace','Average pace (/100m)','text','2:00',''],['stroke','Main stroke','select',['Freestyle','Backstroke','Breaststroke','Butterfly','Mixed']],['focus','Session focus','select',['Technique','Aerobic endurance','Speed','CSS / threshold','Open water']]],
+    Gym: [['focus','Training focus','select',['Full body','Upper body','Lower body','Push','Pull','Legs','Core','Mobility','Prehab']],['exercises','Exercises / sets','text','e.g. Squat 3×5; RDL 3×8',''],['load','Session load / notes','text','e.g. moderate, RPE 7','']],
+    Other: [['distance','Distance (optional, km)','number','Optional','0.1'],['focus','Activity focus','text','Walk, yoga, mobility...','']]
+  };
+  function loadData(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||{sessions:[],nutrition:[],recovery:[]};}catch{return{sessions:[],nutrition:[],recovery:[]};}}
+  function saveData(){localStorage.setItem(STORE_KEY,JSON.stringify(db));render();}
+  function el(id){return document.getElementById(id);}
+  function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function dateLabel(d){return new Date(d+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'});}
+  function weekStart(d=new Date()){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+  function dateISO(d){return d.toLocaleDateString('en-CA');}
+  function inThisWeek(date){const d=new Date(date+'T12:00:00'),st=weekStart(),en=new Date(st);en.setDate(en.getDate()+7);return d>=st&&d<en;}
+  function todayNutrition(){return db.nutrition.filter(x=>x.date===today);}
+  function setSportFields(){
+    const sport=el('sport').value, types=sessionOptions[sport]||sessionOptions.Other;
+    const old=el('sessionType').value;
+    el('sessionType').innerHTML=types.map(t=>`<option>${t}</option>`).join('');
+    if(types.includes(old))el('sessionType').value=old;
+    el('sportFields').innerHTML=(fieldSets[sport]||fieldSets.Other).map(f=>{
+      const [id,label,type,placeholder,step]=f; let control='';
+      if(type==='select')control=`<select id="extra_${id}">${step.map(x=>`<option>${x}</option>`).join('')}</select>`;
+      else control=`<input id="extra_${id}" type="${type}" ${type==='number'?'min="0"':''} ${step?'step="'+step+'"':''} placeholder="${placeholder}">`;
+      return `<div class="field"><label for="extra_${id}">${label}</label>${control}</div>`;
+    }).join('');
   }
-  function saveData() { localStorage.setItem(STORE_KEY, JSON.stringify(db)); render(); }
-  function el(id) { return document.getElementById(id); }
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function chartSVG(series,labels,opts={}){
+    const W=340,H=150,L=28,R=8,T=12,B=25,all=series.flatMap(s=>s.values).filter(v=>v!==null&&Number.isFinite(v));
+    if(!all.length)return '<div class="empty">Log a few entries and your trend will appear here.</div>';
+    let min=opts.min!==undefined?opts.min:Math.min(...all),max=opts.max!==undefined?opts.max:Math.max(...all);if(max===min)max=min+1;
+    const x=i=>L+(labels.length<=1?(W-L-R)/2:i*(W-L-R)/(labels.length-1));
+    const y=v=>T+(max-v)/(max-min)*(H-T-B);
+    let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.label||'Trend chart'}">`;
+    for(let i=0;i<4;i++){const yy=T+i*(H-T-B)/3;svg+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#514532" stroke-width=".7"/><text x="${L-5}" y="${yy+3}" fill="#b7aa91" font-size="8" text-anchor="end">${(max-i*(max-min)/3).toFixed(opts.decimals??0)}</text>`;}
+    series.forEach((s,si)=>{const pts=s.values.map((v,i)=>v===null||v===undefined?'':`${x(i)},${y(v)}`).filter(Boolean);if(pts.length>1)svg+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;s.values.forEach((v,i)=>{if(v!==null&&v!==undefined)svg+=`<circle cx="${x(i)}" cy="${y(v)}" r="2.8" fill="${s.color}"/>`;});});
+    labels.forEach((l,i)=>{if(i===0||i===labels.length-1||i%Math.ceil(labels.length/5)===0)svg+=`<text x="${x(i)}" y="${H-7}" fill="#b7aa91" font-size="8" text-anchor="middle">${l}</text>`;});
+    return svg+'</svg>';
   }
-  function dateLabel(date) {
-    return new Date(date + "T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
+  function renderCharts(){
+    const weeks=[];for(let i=7;i>=0;i--){const st=weekStart();st.setDate(st.getDate()-7*i);const en=new Date(st);en.setDate(en.getDate()+7);const arr=db.sessions.filter(s=>{const d=new Date(s.date+'T12:00:00');return d>=st&&d<en;});weeks.push({label:st.toLocaleDateString('en-AU',{day:'numeric',month:'short'}),hours:arr.reduce((n,s)=>n+Number(s.duration||0),0)/60});}
+    el('trainingChart').innerHTML=chartSVG([{values:weeks.map(x=>x.hours),color:'#c9a66b'}],weeks.map(x=>x.label),{label:'Weekly training hours',min:0,decimals:1});
+    const weeklySport=(sport)=>{const out=[];for(let i=7;i>=0;i--){const st=weekStart();st.setDate(st.getDate()-7*i);const en=new Date(st);en.setDate(en.getDate()+7);const arr=db.sessions.filter(s=>s.sport===sport&&new Date(s.date+'T12:00:00')>=st&&new Date(s.date+'T12:00:00')<en);out.push(arr.reduce((n,s)=>n+Number(s.distance||0),0));}return out;};
+    const labels=weeks.map(x=>x.label);
+    el('runChart').innerHTML=chartSVG([{values:weeklySport('Run'),color:'#c9a66b'}],labels,{label:'Weekly running kilometres',min:0,decimals:1});
+    el('bikeChart').innerHTML=chartSVG([{values:weeklySport('Bike'),color:'#91b5c0'}],labels,{label:'Weekly cycling kilometres',min:0,decimals:1});
+    el('swimChart').innerHTML=chartSVG([{values:weeklySport('Swim'),color:'#d58a72'}],labels,{label:'Weekly swimming metres',min:0,decimals:0});
+    const rec=[...db.recovery].sort((a,b)=>a.date.localeCompare(b.date)).slice(-30), labs=rec.map(r=>dateLabel(r.date));
+    el('sleepChart').innerHTML=chartSVG([{values:rec.map(r=>Number(r.sleep)),color:'#c9a66b'}],labs,{label:'Sleep hours',min:0,decimals:1});
+    el('readinessChart').innerHTML=chartSVG([{values:rec.map(r=>Number(r.energy)),color:'#c9a66b'},{values:rec.map(r=>Number(r.work)),color:'#91b5c0'},{values:rec.map(r=>6-Number(r.fatigue)),color:'#d58a72'}],labs,{label:'Recovery readiness scores',min:1,max:5});
+    el('sorenessChart').innerHTML=chartSVG([{values:rec.map(r=>Number(r.soreness)),color:'#d58a72'}],labs,{label:'Muscle soreness',min:1,max:5});
   }
-  function weekStart(d = new Date()) {
-    const x = new Date(d); x.setHours(0,0,0,0);
-    x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x;
+  function render(){
+    const sessions=[...db.sessions].sort((a,b)=>b.date.localeCompare(a.date)),week=sessions.filter(s=>inThisWeek(s.date)),mins=week.reduce((n,s)=>n+Number(s.duration||0),0);
+    el('weekHours').textContent=(mins/60).toFixed(1)+'h';el('sessionCount').textContent=week.length+' sessions logged';
+    ['Swim','Bike','Run','Gym'].forEach(s=>el(s.toLowerCase()+'Count').textContent=week.filter(x=>x.sport===s).length);
+    const we=new Date(weekStart());we.setDate(we.getDate()+6);el('weekRange').textContent=dateLabel(dateISO(weekStart()))+' – '+dateLabel(dateISO(we));
+    const food=todayNutrition(),p=food.reduce((n,x)=>n+Number(x.protein||0),0);el('proteinTotal').textContent=p+'g';el('proteinBar').style.width=Math.min(100,p/170*100)+'%';el('nProtein').textContent=p+'g';el('nProteinBar').style.width=Math.min(100,p/170*100)+'%';
+    const calories=food.reduce((n,x)=>n+Number(x.calories||0),0);el('nCalories').textContent=food.some(x=>x.calories)?calories.toLocaleString('en-AU'):'--';el('nCarbs').textContent=food.reduce((n,x)=>n+Number(x.carbs||0),0)+'g';el('nWater').textContent=food.reduce((n,x)=>n+Number(x.water||0),0).toFixed(1)+'L';el('nutritionDateLabel').textContent=dateLabel(today);
+    const rec=[...db.recovery].sort((a,b)=>b.date.localeCompare(a.date))[0];el('sleepValue').textContent=rec?rec.sleep+'h':'--';el('readinessValue').textContent=rec?rec.work+'/5':'--';
+    el('latestActivity').innerHTML=sessions.length?sessions.slice(0,3).map(sessionHTML).join(''):'<div class="empty">No sessions yet. Log your first workout in Training.</div>';
+    el('trainingHistory').innerHTML=sessions.length?sessions.map(s=>entryHTML(s)).join(''):'<div class="empty">Your completed sessions will appear here.</div>';el('historyCount').textContent=sessions.length+' entries';
+    const foodSorted=[...db.nutrition].filter(x=>x.date===today).reverse();el('nutritionHistory').innerHTML=foodSorted.length?foodSorted.map(x=>`<div class="entry"><div><strong>${x.protein}g protein${x.calories?' · '+x.calories+' kcal':''}</strong><small>${x.carbs||0}g carbs · ${x.water||0}L water</small></div><button onclick="removeEntry('nutrition',${db.nutrition.indexOf(x)})">Delete</button></div>`).join(''):'<div class="empty">No food entries today.</div>';
+    const recent=[...db.recovery].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);el('recoveryHistory').innerHTML=recent.length?recent.map(r=>`<div class="entry"><div><strong>${dateLabel(r.date)} · ${r.sleep}h sleep</strong><small>Energy ${r.energy}/5 · Fatigue ${r.fatigue}/5 · Work ${r.work}/5 · Soreness ${r.soreness}/5</small></div><button onclick="removeRecovery('${r.date}')">Delete</button></div>`).join(''):'<div class="empty">Your recovery history will appear here.</div>';
+    const distance=week.filter(s=>s.sport==='Run'||s.sport==='Bike').reduce((n,s)=>n+Number(s.distance||0),0),swimMetres=week.filter(s=>s.sport==='Swim').reduce((n,s)=>n+Number(s.distance||0),0),rWeek=db.recovery.filter(r=>inThisWeek(r.date)),avg=rWeek.length?(rWeek.reduce((n,r)=>n+Number(r.work||0),0)/rWeek.length).toFixed(1):'--';
+    el('recapHours').textContent=(mins/60).toFixed(1)+'h';el('recapDistance').textContent=distance.toFixed(1)+' km';el('recapSwim').textContent=Math.round(swimMetres)+' m';el('recapSessions').textContent=week.length;el('recapRecovery').textContent=avg;
+    const sportSummary=['Run','Bike','Swim','Gym'].map(s=>`${week.filter(x=>x.sport===s).length} ${s.toLowerCase()}${week.filter(x=>x.sport===s).length===1?'':'s'}`).join(', ');
+    el('weeklyNarrative').textContent=week.length?`Your week included ${sportSummary}. ${rWeek.length?`Average work readiness was ${avg}/5 across ${rWeek.length} check-ins.`:'Add morning check-ins to build a clearer recovery picture.'} Keep consistency ahead of intensity.`:'Your weekly report will take shape as you log sessions and check-ins.';
+    renderCharts();
   }
-  function inThisWeek(date) {
-    const d = new Date(date + "T12:00:00"), start = weekStart(), end = new Date(start);
-    end.setDate(end.getDate()+7); return d >= start && d < end;
-  }
-  function todayNutrition() { return db.nutrition.filter(x => x.date === today); }
-  function render() {
-    const sessions = [...db.sessions].sort((a,b)=>b.date.localeCompare(a.date));
-    const week = sessions.filter(s=>inThisWeek(s.date));
-    const mins = week.reduce((n,s)=>n+Number(s.duration),0);
-    el("weekHours").textContent = (mins/60).toFixed(1)+"h";
-    el("sessionCount").textContent = week.length+" sessions logged";
-    el("swimCount").textContent = week.filter(s=>s.sport==="Swim").length;
-    el("bikeCount").textContent = week.filter(s=>s.sport==="Bike").length;
-    el("runCount").textContent = week.filter(s=>s.sport==="Run").length;
-    el("gymCount").textContent = week.filter(s=>s.sport==="Gym").length;
-    const weekEnd = new Date(weekStart()); weekEnd.setDate(weekEnd.getDate()+6);
-    el("weekRange").textContent = dateLabel(weekStart().toLocaleDateString("en-CA"))+" – "+dateLabel(weekEnd.toLocaleDateString("en-CA"));
-    const food = todayNutrition();
-    const p = food.reduce((n,x)=>n+Number(x.protein||0),0);
-    el("proteinTotal").textContent=p+"g"; el("proteinBar").style.width=Math.min(100,p/170*100)+"%";
-    el("nProtein").textContent=p+"g"; el("nProteinBar").style.width=Math.min(100,p/170*100)+"%";
-    const calories=food.reduce((n,x)=>n+Number(x.calories||0),0);
-    el("nCalories").textContent=food.some(x=>x.calories)?calories.toLocaleString("en-AU"):"--";
-    el("nCarbs").textContent=food.reduce((n,x)=>n+Number(x.carbs||0),0)+"g";
-    el("nWater").textContent=food.reduce((n,x)=>n+Number(x.water||0),0).toFixed(1)+"L";
-    el("nutritionDateLabel").textContent=dateLabel(today);
-    const rec = [...db.recovery].sort((a,b)=>b.date.localeCompare(a.date))[0];
-    el("sleepValue").textContent=rec?rec.sleep+"h":"--";
-    el("readinessValue").textContent=rec?rec.work+"/5":"--";
-    el("latestActivity").innerHTML=sessions.length?sessions.slice(0,3).map(sessionHTML).join(""):'<div class="empty">No sessions yet. Log your first workout in Training.</div>';
-    el("trainingHistory").innerHTML=sessions.length?sessions.map((s,i)=>entryHTML(s, "session", i)).join(""):'<div class="empty">Your completed sessions will appear here.</div>';
-    el("historyCount").textContent=sessions.length+" entries";
-    const foodSorted=[...db.nutrition].filter(x=>x.date===today).reverse();
-    el("nutritionHistory").innerHTML=foodSorted.length?foodSorted.map((x,i)=>`<div class="entry"><div><strong>${x.protein}g protein${x.calories? " · "+x.calories+" kcal":""}</strong><small>${x.carbs||0}g carbs · ${x.water||0}L water</small></div><button onclick="removeEntry('nutrition',${db.nutrition.indexOf(x)})">Delete</button></div>`).join(""):'<div class="empty">No food entries today.</div>';
-    const recent=[...db.recovery].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);
-    el("recoveryHistory").innerHTML=recent.length?recent.map((r)=>`<div class="entry"><div><strong>${dateLabel(r.date)} · ${r.sleep}h sleep</strong><small>Energy ${r.energy}/5 · Fatigue ${r.fatigue}/5 · Work ${r.work}/5 · Soreness ${r.soreness}/5</small></div><button onclick="removeRecovery('${r.date}')">Delete</button></div>`).join(""):'<div class="empty">Your recovery history will appear here.</div>';
-  }
-  function sessionHTML(s) {
-    return `<div class="entry"><div><strong>${escapeHTML(s.sport)} · ${s.duration} min</strong><small>${dateLabel(s.date)} · ${escapeHTML(s.type)}${s.distance? " · "+s.distance+" km":""}</small></div><span class="muted">${s.effort? "RPE "+s.effort:""}</span></div>`;
-  }
-  function entryHTML(s,i) {
-    return `<div class="entry"><div><strong>${escapeHTML(s.sport)} · ${s.duration} min</strong><small>${dateLabel(s.date)} · ${escapeHTML(s.type)}${s.distance? " · "+s.distance+" km":""}${s.notes? " · "+escapeHTML(s.notes):""}</small></div><button onclick="removeEntry('sessions',${db.sessions.indexOf(s)})">Delete</button></div>`;
-  }
-  window.removeEntry=(collection,index)=>{ if(confirm("Delete this entry?")){db[collection].splice(index,1);saveData();} };
-  window.removeRecovery=(date)=>{ if(confirm("Delete this check-in?")){db.recovery=db.recovery.filter(x=>x.date!==date);saveData();} };
-
-  document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
-    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
-    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
-    el(btn.dataset.view+"View").classList.add("active");
-    window.scrollTo({top:0,behavior:"smooth"});
-  }));
-  ["sessionDate","foodDate","recoveryDate"].forEach(id=>el(id).value=today);
-  el("todayLabel").textContent=new Date().toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
-  document.querySelectorAll(".score").forEach(group=>{
-    const key=group.dataset.score;
-    for(let n=1;n<=5;n++){
-      const b=document.createElement("button"); b.type="button"; b.textContent=n;
-      b.addEventListener("click",()=>{scores[key]=n;group.querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));});
-      group.appendChild(b);
-    }
-  });
-  el("trainingForm").addEventListener("submit",e=>{
-    e.preventDefault();
-    db.sessions.push({date:el("sessionDate").value,sport:el("sport").value,duration:Number(el("duration").value),distance:el("distance").value?Number(el("distance").value):"",effort:el("effort").value,type:el("sessionType").value,notes:el("sessionNotes").value.trim()});
-    e.target.reset(); el("sessionDate").value=today; saveData(); alert("Session saved.");
-  });
-  el("nutritionForm").addEventListener("submit",e=>{
-    e.preventDefault();
-    db.nutrition.push({date:el("foodDate").value,protein:Number(el("protein").value),calories:el("calories").value?Number(el("calories").value):0,carbs:el("carbs").value?Number(el("carbs").value):0,water:el("water").value?Number(el("water").value):0});
-    e.target.reset(); el("foodDate").value=today; saveData(); alert("Food entry saved.");
-  });
-  el("recoveryForm").addEventListener("submit",e=>{
-    e.preventDefault();
-    if(Object.values(scores).some(v=>v===0)){alert("Please select all four scores.");return;}
-    db.recovery=db.recovery.filter(x=>x.date!==el("recoveryDate").value);
-    db.recovery.push({date:el("recoveryDate").value,sleep:Number(el("sleep").value),...scores,notes:el("recoveryNotes").value.trim()});
-    e.target.reset(); el("recoveryDate").value=today;
-    Object.keys(scores).forEach(k=>scores[k]=0);
-    document.querySelectorAll(".score button").forEach(b=>b.classList.remove("selected"));
-    saveData(); alert("Check-in saved.");
-  });
-  el("exportBtn").addEventListener("click",()=>{
-    const blob = new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href=url; a.download="project-703-backup-"+today+".json"; a.click();
-    URL.revokeObjectURL(url);
-  });
-  el("importBtn").addEventListener("click",()=>el("importFile").click());
-  el("importFile").addEventListener("change",async e=>{
-    const file=e.target.files[0]; if(!file) return;
-    try {
-      const imported=JSON.parse(await file.text());
-      if(!Array.isArray(imported.sessions)||!Array.isArray(imported.nutrition)||!Array.isArray(imported.recovery)) throw new Error("Invalid backup");
-      if(!confirm("Import this backup and replace the records currently stored in this browser?")) return;
-      db=imported; saveData(); alert("Backup restored.");
-    } catch { alert("That file doesn't look like a valid Project 70.3 backup."); }
-    e.target.value="";
-  });
-  render();
-  if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
-  }
+  function sessionHTML(s){return `<div class="entry"><div><strong>${escapeHTML(s.sport)} · ${s.duration} min</strong><small>${dateLabel(s.date)} · ${escapeHTML(s.type)}${s.distance?' · '+s.distance+(s.sport==='Swim'?' m':' km'):''}</small></div><span class="muted">${s.effort?'RPE '+s.effort:''}</span></div>`;}
+  function entryHTML(s){return `<div class="entry"><div><strong>${escapeHTML(s.sport)} · ${s.duration} min</strong><small>${dateLabel(s.date)} · ${escapeHTML(s.type)}${s.distance?' · '+s.distance+(s.sport==='Swim'?' m':' km'):''}${s.extras?Object.entries(s.extras).map(([k,v])=>' · '+escapeHTML(k)+': '+escapeHTML(v)).join(''):''}${s.notes?' · '+escapeHTML(s.notes):''}</small></div><button onclick="removeEntry('sessions',${db.sessions.indexOf(s)})">Delete</button></div>`;}
+  window.removeEntry=(c,i)=>{if(confirm('Delete this entry?')){db[c].splice(i,1);saveData();}};window.removeRecovery=d=>{if(confirm('Delete this check-in?')){db.recovery=db.recovery.filter(x=>x.date!==d);saveData();}};
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));el(btn.dataset.view+'View').classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}));
+  ['sessionDate','foodDate','recoveryDate'].forEach(id=>el(id).value=today);el('todayLabel').textContent=new Date().toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+  const quotes=[['Fortune favours the bold.','Virgil · Aeneid'],['It is not that we have a short time to live, but that we waste much of it.','Seneca · On the Shortness of Life'],['Difficulties strengthen the mind, as labour does the body.','Seneca · Letters'],['What is not good for the swarm is not good for the bee.','Marcus Aurelius · Meditations'],['The impediment to action advances action. What stands in the way becomes the way.','Marcus Aurelius · Meditations']];const q=quotes[new Date().getDate()%quotes.length];el('dailyQuote').textContent='“'+q[0]+'”';el('quoteAttribution').textContent=q[1];
+  el('sport').addEventListener('change',setSportFields);setSportFields();
+  document.querySelectorAll('.score').forEach(group=>{const key=group.dataset.score;for(let n=1;n<=5;n++){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{scores[key]=n;group.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));});group.appendChild(b);}});
+  el('trainingForm').addEventListener('submit',e=>{e.preventDefault();const sport=el('sport').value,extras={};(fieldSets[sport]||fieldSets.Other).forEach(f=>{const id=f[0],node=el('extra_'+id);if(node&&node.value!=='')extras[id]=node.value;});db.sessions.push({date:el('sessionDate').value,sport,duration:Number(el('duration').value),distance:extras.distance?Number(extras.distance):'',effort:el('effort').value,type:el('sessionType').value,extras,notes:el('sessionNotes').value.trim()});e.target.reset();el('sessionDate').value=today;setSportFields();saveData();alert('Session saved.');});
+  el('nutritionForm').addEventListener('submit',e=>{e.preventDefault();db.nutrition.push({date:el('foodDate').value,protein:Number(el('protein').value),calories:el('calories').value?Number(el('calories').value):0,carbs:el('carbs').value?Number(el('carbs').value):0,water:el('water').value?Number(el('water').value):0});e.target.reset();el('foodDate').value=today;saveData();alert('Food entry saved.');});
+  el('recoveryForm').addEventListener('submit',e=>{e.preventDefault();if(Object.values(scores).some(v=>v===0)){alert('Please select all four scores.');return;}db.recovery=db.recovery.filter(x=>x.date!==el('recoveryDate').value);db.recovery.push({date:el('recoveryDate').value,sleep:Number(el('sleep').value),...scores,notes:el('recoveryNotes').value.trim()});e.target.reset();el('recoveryDate').value=today;Object.keys(scores).forEach(k=>scores[k]=0);document.querySelectorAll('.score button').forEach(b=>b.classList.remove('selected'));saveData();alert('Check-in saved.');});
+  el('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='project-703-backup-'+today+'.json';a.click();URL.revokeObjectURL(url);});el('importBtn').addEventListener('click',()=>el('importFile').click());
+  el('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!Array.isArray(imported.sessions)||!Array.isArray(imported.nutrition)||!Array.isArray(imported.recovery))throw new Error('Invalid backup');if(!confirm('Import this backup and replace the records currently stored in this browser?'))return;db=imported;saveData();alert('Backup restored.');}catch{alert("That file doesn't look like a valid Project 70.3 backup.");}e.target.value='';});
+  render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
 </script>
 </body>
 </html>

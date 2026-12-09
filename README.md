@@ -41,3 +41,13 @@ The repository is public, so do not put personal training records, passwords, AP
 
 ## Important
 This is a personal tracking tool, not medical advice or a substitute for a qualified coach. Training decisions should consider symptoms, injury, sleep and overall wellbeing rather than a single score.
+
+
+## Version 0.2 additions
+- Sport-specific session types and entry fields for running, cycling, swimming and gym.
+- Weekly training-volume chart and a weekly campaign recap.
+- Recovery charts for sleep, energy, work readiness, fatigue and soreness.
+- Roman-inspired dark, bronze and parchment visual theme, Corinthian column details and a rotating classical quote bar.
+- Existing v0.1 browser records remain compatible because the local storage key is preserved.
+
+When updating an existing GitHub Pages repository, upload and commit the five files from this folder, replacing the previous versions. Keep the same repository and Pages settings.
