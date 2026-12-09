@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10141d">
+  <meta name="description" content="Your personal Half Ironman training, nutrition and recovery tracker.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Project 70.3</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#10141d; --panel:#191f2b; --panel2:#222b39; --line:#303b4d;
+      --text:#f2f5fa; --muted:#9ca9bb; --green:#72d6a4; --blue:#86b8ff;
+      --amber:#f4c875; --red:#ff8b8b; --radius:18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+    button,input,select,textarea { font:inherit; }
+    .wrap { width:min(100%,760px); margin:auto; padding:22px 16px 100px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
+    .eyebrow { color:var(--green); font-size:11px; font-weight:800; letter-spacing:1.7px; }
+    h1 { margin:4px 0 0; font-size:26px; letter-spacing:-.8px; }
+    .date { color:var(--muted); font-size:12px; text-align:right; }
+    .hero { background:linear-gradient(135deg,#1e3440,#1c2635 62%,#202b3c); border:1px solid #344b55; border-radius:22px; padding:18px; margin-bottom:14px; }
+    .hero-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .hero h2 { font-size:17px; margin:0 0 5px; }
+    .hero p { color:#c0ceda; font-size:12px; margin:0; line-height:1.5; }
+    .pill { border:1px solid #527567; color:#a6ebc8; padding:6px 9px; border-radius:99px; font-size:10px; font-weight:800; white-space:nowrap; }
+    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:14px 0; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px; min-width:0; }
+    .label { color:var(--muted); font-size:11px; margin-bottom:8px; }
+    .value { font-size:25px; font-weight:800; letter-spacing:-.6px; }
+    .sub { color:var(--muted); font-size:11px; margin-top:4px; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; margin:23px 2px 10px; }
+    .section-head h2 { font-size:16px; margin:0; }
+    .section-head span { color:var(--muted); font-size:11px; }
+    .progress { height:7px; background:#354153; border-radius:20px; overflow:hidden; margin-top:10px; }
+    .progress > div { height:100%; width:0; background:var(--green); border-radius:20px; transition:width .2s; }
+    .week-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .mini { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:11px 9px; }
+    .mini b { display:block; font-size:17px; margin-bottom:3px; }
+    .mini span { color:var(--muted); font-size:10px; }
+    .tabs { position:fixed; z-index:10; bottom:0; left:0; right:0; background:rgba(16,20,29,.96); backdrop-filter:blur(14px); border-top:1px solid var(--line); padding:9px 10px calc(9px + env(safe-area-inset-bottom)); display:flex; justify-content:center; }
+    .tabrow { width:min(100%,760px); display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+    .tab { background:transparent; border:0; color:var(--muted); padding:8px 4px; border-radius:12px; font-size:10px; cursor:pointer; }
+    .tab.active { background:var(--panel2); color:var(--green); }
+    .tab .ico { display:block; font-size:18px; margin-bottom:3px; }
+    .view { display:none; } .view.active { display:block; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .field { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+    .field.full { grid-column:1/-1; }
+    label { color:var(--muted); font-size:11px; }
+    input,select,textarea { width:100%; color:var(--text); background:#111722; border:1px solid var(--line); border-radius:11px; padding:12px; outline:none; }
+    input:focus,select:focus,textarea:focus { border-color:var(--green); }
+    textarea { min-height:76px; resize:vertical; }
+    .btn { border:0; border-radius:12px; padding:13px 15px; background:var(--green); color:#102018; font-weight:800; width:100%; cursor:pointer; }
+    .btn.secondary { background:var(--panel2); color:var(--text); border:1px solid var(--line); }
+    .btn.danger { background:#44262b; color:#ffb0b0; }
+    .notice { border:1px solid #665536; background:#30291d; color:#f3d59b; padding:12px; border-radius:13px; font-size:11px; line-height:1.5; margin-top:12px; }
+    .entry { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
+    .entry:last-child { border-bottom:0; }
+    .entry strong { font-size:13px; display:block; }
+    .entry small { color:var(--muted); font-size:11px; }
+    .entry button { background:transparent; color:var(--red); border:1px solid #59353a; border-radius:9px; padding:6px 8px; font-size:10px; }
+    .score { display:flex; gap:7px; }
+    .score button { flex:1; padding:10px 0; border:1px solid var(--line); border-radius:10px; background:#111722; color:var(--muted); }
+    .score button.selected { background:#214334; border-color:#4e9874; color:#baf3d2; }
+    .empty { color:var(--muted); font-size:12px; padding:12px 0; }
+    .muted { color:var(--muted); }
+    .two-buttons { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .smallprint { color:var(--muted); font-size:10px; line-height:1.5; margin-top:12px; }
+    @media(min-width:600px){ .stats{grid-template-columns:repeat(4,1fr)} .week-grid{grid-template-columns:repeat(4,1fr)} }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="eyebrow">YOUR PERSONAL PERFORMANCE PROJECT</div><h1>Project 70.3</h1></div>
+    <div class="date" id="todayLabel"></div>
+  </header>
+
+  <main>
+    <section class="view active" id="homeView">
+      <div class="hero">
+        <div class="hero-top"><div><h2>Build fitness. Protect recovery.</h2><p>A steady build towards your Half Ironman, without sacrificing your workday.</p></div><div class="pill">BASE PHASE</div></div>
+      </div>
+      <div class="stats">
+        <div class="card"><div class="label">Training this week</div><div class="value" id="weekHours">0.0h</div><div class="sub" id="sessionCount">0 sessions logged</div></div>
+        <div class="card"><div class="label">Protein today</div><div class="value" id="proteinTotal">0g</div><div class="sub">Target: 170g</div><div class="progress"><div id="proteinBar"></div></div></div>
+        <div class="card"><div class="label">Sleep last check-in</div><div class="value" id="sleepValue">--</div><div class="sub">Aim for 7.5–9 hours</div></div>
+        <div class="card"><div class="label">Work readiness</div><div class="value" id="readinessValue">--</div><div class="sub">Your morning score / 5</div></div>
+      </div>
+      <div class="section-head"><h2>Weekly training</h2><span id="weekRange"></span></div>
+      <div class="week-grid">
+        <div class="mini"><b id="swimCount">0</b><span>Swims</span></div>
+        <div class="mini"><b id="bikeCount">0</b><span>Rides</span></div>
+        <div class="mini"><b id="runCount">0</b><span>Runs</span></div>
+        <div class="mini"><b id="gymCount">0</b><span>Gym</span></div>
+      </div>
+      <div class="section-head"><h2>Latest activity</h2><span>Most recent first</span></div>
+      <div class="card" id="latestActivity"><div class="empty">No sessions yet. Log your first workout in Training.</div></div>
+      <div class="notice">This first version stores data on this device/browser only. Export a backup regularly. It does not yet sync between your iPhone and computer.</div>
+    </section>
+
+    <section class="view" id="trainingView">
+      <div class="section-head"><h2>Log a training session</h2><span>Manual entry</span></div>
+      <form class="card" id="trainingForm">
+        <div class="form-grid">
+          <div class="field"><label for="sessionDate">Date</label><input id="sessionDate" type="date" required></div>
+          <div class="field"><label for="sport">Session</label><select id="sport"><option>Run</option><option>Bike</option><option>Swim</option><option>Gym</option><option>Other</option></select></div>
+          <div class="field"><label for="duration">Duration (minutes)</label><input id="duration" type="number" min="1" max="1000" placeholder="45" required></div>
+          <div class="field"><label for="distance">Distance (km)</label><input id="distance" type="number" min="0" step="0.01" placeholder="Optional"></div>
+          <div class="field"><label for="effort">Effort (1–10)</label><select id="effort"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+          <div class="field"><label for="sessionType">Session type</label><select id="sessionType"><option>Easy</option><option>Endurance</option><option>Intervals</option><option>Tempo</option><option>Technique</option><option>Strength</option><option>Brick</option><option>Recovery</option></select></div>
+          <div class="field full"><label for="sessionNotes">Notes (optional)</label><textarea id="sessionNotes" placeholder="How did it feel? Any niggles?"></textarea></div>
+        </div>
+        <button class="btn" type="submit">Save session</button>
+      </form>
+      <div class="section-head"><h2>Training history</h2><span id="historyCount">0 entries</span></div>
+      <div class="card" id="trainingHistory"><div class="empty">Your completed sessions will appear here.</div></div>
+    </section>
+
+    <section class="view" id="nutritionView">
+      <div class="section-head"><h2>Daily nutrition</h2><span>Starting protein target: 170g</span></div>
+      <form class="card" id="nutritionForm">
+        <div class="field"><label for="foodDate">Date</label><input id="foodDate" type="date" required></div>
+        <div class="form-grid">
+          <div class="field"><label for="protein">Protein (grams)</label><input id="protein" type="number" min="0" max="500" placeholder="40" required></div>
+          <div class="field"><label for="calories">Calories (optional)</label><input id="calories" type="number" min="0" placeholder="650"></div>
+          <div class="field"><label for="carbs">Carbs (grams)</label><input id="carbs" type="number" min="0" placeholder="70"></div>
+          <div class="field"><label for="water">Water (litres)</label><input id="water" type="number" min="0" step="0.1" placeholder="0.5"></div>
+        </div>
+        <button class="btn" type="submit">Add food entry</button>
+      </form>
+      <div class="section-head"><h2>Today's totals</h2><span id="nutritionDateLabel"></span></div>
+      <div class="stats">
+        <div class="card"><div class="label">Protein</div><div class="value" id="nProtein">0g</div><div class="sub">170g daily reference</div><div class="progress"><div id="nProteinBar"></div></div></div>
+        <div class="card"><div class="label">Calories</div><div class="value" id="nCalories">--</div><div class="sub">Optional tracking</div></div>
+        <div class="card"><div class="label">Carbohydrates</div><div class="value" id="nCarbs">0g</div><div class="sub">Fuel your sessions</div></div>
+        <div class="card"><div class="label">Water</div><div class="value" id="nWater">0L</div><div class="sub">Record your intake</div></div>
+      </div>
+      <div class="section-head"><h2>Food entries</h2></div>
+      <div class="card" id="nutritionHistory"><div class="empty">No food entries today.</div></div>
+      <p class="smallprint">Protein target is an initial reference, not a medical prescription. Energy and carbohydrate needs vary with training load. Don't use calorie tracking as a reason to under-fuel endurance sessions.</p>
+    </section>
+
+    <section class="view" id="recoveryView">
+      <div class="section-head"><h2>Morning check-in</h2><span>About 60 seconds</span></div>
+      <form class="card" id="recoveryForm">
+        <div class="field"><label for="recoveryDate">Date</label><input id="recoveryDate" type="date" required></div>
+        <div class="field"><label for="sleep">Sleep duration (hours)</label><input id="sleep" type="number" min="0" max="24" step="0.1" placeholder="7.8" required></div>
+        <div class="field"><label>Energy (1 = flat, 5 = excellent)</label><div class="score" data-score="energy"></div></div>
+        <div class="field"><label>Fatigue (1 = fresh, 5 = exhausted)</label><div class="score" data-score="fatigue"></div></div>
+        <div class="field"><label>Work readiness (1 = poor, 5 = excellent)</label><div class="score" data-score="work"></div></div>
+        <div class="field"><label>Muscle soreness (1 = none, 5 = severe)</label><div class="score" data-score="soreness"></div></div>
+        <div class="field"><label for="recoveryNotes">Notes (optional)</label><textarea id="recoveryNotes" placeholder="Stress, illness, unusual workload, aches..."></textarea></div>
+        <button class="btn" type="submit">Save morning check-in</button>
+      </form>
+      <div class="section-head"><h2>Recent check-ins</h2></div>
+      <div class="card" id="recoveryHistory"><div class="empty">Your recovery history will appear here.</div></div>
+      <div class="section-head"><h2>Your data</h2><span>Backup and restore</span></div>
+      <div class="card">
+        <p class="muted" style="font-size:12px;line-height:1.5;margin-top:0">Your records live in this browser. Export a backup occasionally, especially before changing phones or clearing browser data.</p>
+        <div class="two-buttons">
+          <button class="btn secondary" type="button" id="exportBtn">Export backup</button>
+          <button class="btn secondary" type="button" id="importBtn">Import backup</button>
+        </div>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <div class="notice">Use these scores as personal observations, not a diagnosis. If you're unusually exhausted, unwell or experiencing persistent pain, prioritise recovery and seek appropriate professional advice.</div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs"><div class="tabrow">
+  <button class="tab active" data-view="home"><span class="ico">⌂</span>Overview</button>
+  <button class="tab" data-view="training"><span class="ico">◷</span>Training</button>
+  <button class="tab" data-view="nutrition"><span class="ico">＋</span>Nutrition</button>
+  <button class="tab" data-view="recovery"><span class="ico">♡</span>Recovery</button>
+</div></nav>
+
+<script>
+  // Project 70.3 — first version.
+  // localStorage lets this prototype remember entries in this browser without a server.
+  const STORE_KEY = "project703_v1";
+  const today = new Date().toLocaleDateString("en-CA");
+  let db = loadData();
+  const scores = { energy: 0, fatigue: 0, work: 0, soreness: 0 };
+
+  function loadData() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { sessions: [], nutrition: [], recovery: [] }; }
+    catch { return { sessions: [], nutrition: [], recovery: [] }; }
+  }
+  function saveData() { localStorage.setItem(STORE_KEY, JSON.stringify(db)); render(); }
+  function el(id) { return document.getElementById(id); }
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function dateLabel(date) {
+    return new Date(date + "T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
+  }
+  function weekStart(d = new Date()) {
+    const x = new Date(d); x.setHours(0,0,0,0);
+    x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x;
+  }
+  function inThisWeek(date) {
+    const d = new Date(date + "T12:00:00"), start = weekStart(), end = new Date(start);
+    end.setDate(end.getDate()+7); return d >= start && d < end;
+  }
+  function todayNutrition() { return db.nutrition.filter(x => x.date === today); }
+  function render() {
+    const sessions = [...db.sessions].sort((a,b)=>b.date.localeCompare(a.date));
+    const week = sessions.filter(s=>inThisWeek(s.date));
+    const mins = week.reduce((n,s)=>n+Number(s.duration),0);
+    el("weekHours").textContent = (mins/60).toFixed(1)+"h";
+    el("sessionCount").textContent = week.length+" sessions logged";
+    el("swimCount").textContent = week.filter(s=>s.sport==="Swim").length;
+    el("bikeCount").textContent = week.filter(s=>s.sport==="Bike").length;
+    el("runCount").textContent = week.filter(s=>s.sport==="Run").length;
+    el("gymCount").textContent = week.filter(s=>s.sport==="Gym").length;
+    const weekEnd = new Date(weekStart()); weekEnd.setDate(weekEnd.getDate()+6);
+    el("weekRange").textContent = dateLabel(weekStart().toLocaleDateString("en-CA"))+" – "+dateLabel(weekEnd.toLocaleDateString("en-CA"));
+    const food = todayNutrition();
+    const p = food.reduce((n,x)=>n+Number(x.protein||0),0);
+    el("proteinTotal").textContent=p+"g"; el("proteinBar").style.width=Math.min(100,p/170*100)+"%";
+    el("nProtein").textContent=p+"g"; el("nProteinBar").style.width=Math.min(100,p/170*100)+"%";
+    const calories=food.reduce((n,x)=>n+Number(x.calories||0),0);
+    el("nCalories").textContent=food.some(x=>x.calories)?calories.toLocaleString("en-AU"):"--";
+    el("nCarbs").textContent=food.reduce((n,x)=>n+Number(x.carbs||0),0)+"g";
+    el("nWater").textContent=food.reduce((n,x)=>n+Number(x.water||0),0).toFixed(1)+"L";
+    el("nutritionDateLabel").textContent=dateLabel(today);
+    const rec = [...db.recovery].sort((a,b)=>b.date.localeCompare(a.date))[0];
+    el("sleepValue").textContent=rec?rec.sleep+"h":"--";
+    el("readinessValue").textContent=rec?rec.work+"/5":"--";
+    el("latestActivity").innerHTML=sessions.length?sessions.slice(0,3).map(sessionHTML).join(""):'<div class="empty">No sessions yet. Log your first workout in Training.</div>';
+    el("trainingHistory").innerHTML=sessions.length?sessions.map((s,i)=>entryHTML(s, "session", i)).join(""):'<div class="empty">Your completed sessions will appear here.</div>';
+    el("historyCount").textContent=sessions.length+" entries";
+    const foodSorted=[...db.nutrition].filter(x=>x.date===today).reverse();
+    el("nutritionHistory").innerHTML=foodSorted.length?foodSorted.map((x,i)=>`<div class="entry"><div><strong>${x.protein}g protein${x.calories? " · "+x.calories+" kcal":""}</strong><small>${x.carbs||0}g carbs · ${x.water||0}L water</small></div><button onclick="removeEntry('nutrition',${db.nutrition.indexOf(x)})">Delete</button></div>`).join(""):'<div class="empty">No food entries today.</div>';
+    const recent=[...db.recovery].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);
+    el("recoveryHistory").innerHTML=recent.length?recent.map((r)=>`<div class="entry"><div><strong>${dateLabel(r.date)} · ${r.sleep}h sleep</strong><small>Energy ${r.energy}/5 · Fatigue ${r.fatigue}/5 · Work ${r.work}/5 · Soreness ${r.soreness}/5</small></div><button onclick="removeRecovery('${r.date}')">Delete</button></div>`).join(""):'<div class="empty">Your recovery history will appear here.</div>';
+  }
+  function sessionHTML(s) {
+    return `<div class="entry"><div><strong>${escapeHTML(s.sport)} · ${s.duration} min</strong><small>${dateLabel(s.date)} · ${escapeHTML(s.type)}${s.distance? " · "+s.distance+" km":""}</small></div><span class="muted">${s.effort? "RPE "+s.effort:""}</span></div>`;
+  }
+  function entryHTML(s,i) {
+    return `<div class="entry"><div><strong>${escapeHTML(s.sport)} · ${s.duration} min</strong><small>${dateLabel(s.date)} · ${escapeHTML(s.type)}${s.distance? " · "+s.distance+" km":""}${s.notes? " · "+escapeHTML(s.notes):""}</small></div><button onclick="removeEntry('sessions',${db.sessions.indexOf(s)})">Delete</button></div>`;
+  }
+  window.removeEntry=(collection,index)=>{ if(confirm("Delete this entry?")){db[collection].splice(index,1);saveData();} };
+  window.removeRecovery=(date)=>{ if(confirm("Delete this check-in?")){db.recovery=db.recovery.filter(x=>x.date!==date);saveData();} };
+
+  document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    el(btn.dataset.view+"View").classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  }));
+  ["sessionDate","foodDate","recoveryDate"].forEach(id=>el(id).value=today);
+  el("todayLabel").textContent=new Date().toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
+  document.querySelectorAll(".score").forEach(group=>{
+    const key=group.dataset.score;
+    for(let n=1;n<=5;n++){
+      const b=document.createElement("button"); b.type="button"; b.textContent=n;
+      b.addEventListener("click",()=>{scores[key]=n;group.querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));});
+      group.appendChild(b);
+    }
+  });
+  el("trainingForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    db.sessions.push({date:el("sessionDate").value,sport:el("sport").value,duration:Number(el("duration").value),distance:el("distance").value?Number(el("distance").value):"",effort:el("effort").value,type:el("sessionType").value,notes:el("sessionNotes").value.trim()});
+    e.target.reset(); el("sessionDate").value=today; saveData(); alert("Session saved.");
+  });
+  el("nutritionForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    db.nutrition.push({date:el("foodDate").value,protein:Number(el("protein").value),calories:el("calories").value?Number(el("calories").value):0,carbs:el("carbs").value?Number(el("carbs").value):0,water:el("water").value?Number(el("water").value):0});
+    e.target.reset(); el("foodDate").value=today; saveData(); alert("Food entry saved.");
+  });
+  el("recoveryForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    if(Object.values(scores).some(v=>v===0)){alert("Please select all four scores.");return;}
+    db.recovery=db.recovery.filter(x=>x.date!==el("recoveryDate").value);
+    db.recovery.push({date:el("recoveryDate").value,sleep:Number(el("sleep").value),...scores,notes:el("recoveryNotes").value.trim()});
+    e.target.reset(); el("recoveryDate").value=today;
+    Object.keys(scores).forEach(k=>scores[k]=0);
+    document.querySelectorAll(".score button").forEach(b=>b.classList.remove("selected"));
+    saveData(); alert("Check-in saved.");
+  });
+  el("exportBtn").addEventListener("click",()=>{
+    const blob = new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href=url; a.download="project-703-backup-"+today+".json"; a.click();
+    URL.revokeObjectURL(url);
+  });
+  el("importBtn").addEventListener("click",()=>el("importFile").click());
+  el("importFile").addEventListener("change",async e=>{
+    const file=e.target.files[0]; if(!file) return;
+    try {
+      const imported=JSON.parse(await file.text());
+      if(!Array.isArray(imported.sessions)||!Array.isArray(imported.nutrition)||!Array.isArray(imported.recovery)) throw new Error("Invalid backup");
+      if(!confirm("Import this backup and replace the records currently stored in this browser?")) return;
+      db=imported; saveData(); alert("Backup restored.");
+    } catch { alert("That file doesn't look like a valid Project 70.3 backup."); }
+    e.target.value="";
+  });
+  render();
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
+  }
+</script>
+</body>
+</html>
